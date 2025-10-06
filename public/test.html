@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeDashV4 Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a1a1a;
+      color: white;
+      padding: 20px;
+    }
+    .status {
+      background: #333;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+    }
+    .success { background: #2d5a2d; }
+    .error { background: #5a2d2d; }
+    button {
+      background: #4CAF50;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover { background: #45a049; }
+  </style>
+</head>
+<body>
+  <h1>HomeDashV4 Connection Test</h1>
+  
+  <div class="status" id="status">
+    Testing connection...
+  </div>
+  
+  <button onclick="testConnection()">Test Connection</button>
+  <button onclick="testAPI()">Test API</button>
+  <button onclick="clearCache()">Clear Cache</button>
+  
+  <div id="results"></div>
+
+  <script>
+    function updateStatus(message, type = '') {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = `status ${type}`;
+    }
+
+    function addResult(message) {
+      const results = document.getElementById('results');
+      const div = document.createElement('div');
+      div.textContent = message;
+      div.className = 'status';
+      results.appendChild(div);
+    }
+
+    async function testConnection() {
+      updateStatus('Testing connection...');
+      
+      try {
+        const response = await fetch('/debug');
+        const data = await response.json();
+        
+        updateStatus('Connection successful!', 'success');
+        addResult(`Protocol: ${data.protocol}`);
+        addResult(`Secure: ${data.secure}`);
+        addResult(`Method: ${data.method}`);
+        
+      } catch (error) {
+        updateStatus(`Connection failed: ${error.message}`, 'error');
+        addResult(`Error: ${error.message}`);
+      }
+    }
+
+    async function testAPI() {
+      updateStatus('Testing API...');
+      
+      try {
+        const response = await fetch('/api/devices');
+        const data = await response.json();
+        
+        updateStatus('API working!', 'success');
+        addResult(`Devices found: ${data.devices.length}`);
+        
+      } catch (error) {
+        updateStatus(`API failed: ${error.message}`, 'error');
+        addResult(`Error: ${error.message}`);
+      }
+    }
+
+    function clearCache() {
+      if ('caches' in window) {
+        caches.keys().then(names => {
+          names.forEach(name => {
+            caches.delete(name);
+          });
+        });
+      }
+      updateStatus('Cache cleared', 'success');
+    }
+
+    // Auto-test on load
+    window.onload = () => {
+      testConnection();
+    };
+  </script>
+</body>
+</html>
