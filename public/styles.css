@@ -385,7 +385,7 @@ main {
 }
 
 .presence-card {
-  grid-column: 1 / -1;
+  /* Same size as other cards - no special grid positioning */
 }
 
 .check-btn {
