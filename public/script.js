@@ -97,11 +97,16 @@ async function loadDevices() {
     const list = await fetchJSON('/api/devices');
     console.log('Devices loaded:', list);
     const container = document.getElementById('devices');
-    container.innerHTML = '';
+    
+    // Clear only device cards, preserve presence card
+    const deviceCards = container.querySelectorAll('.card:not(.presence-card)');
+    deviceCards.forEach(card => card.remove());
     
     if (!list.devices || list.devices.length === 0) {
       console.log('No devices found');
-      container.innerHTML = '<p>No devices configured</p>';
+      const noDevicesMsg = document.createElement('p');
+      noDevicesMsg.textContent = 'No devices configured';
+      container.insertBefore(noDevicesMsg, container.querySelector('.presence-card'));
       return;
     }
     
@@ -475,11 +480,11 @@ setInterval(async () => {
   try {
     const response = await fetchJSON('/api/devices/refresh');
     const container = document.getElementById('devices');
-    const cards = container.querySelectorAll('.card');
+    const deviceCards = container.querySelectorAll('.card:not(.presence-card)');
     
     if (response && response.devices && Array.isArray(response.devices)) {
       response.devices.forEach((device, index) => {
-        const card = cards[index];
+        const card = deviceCards[index];
         if (card) {
           reconcile(card, device.status);
           updateStatus(card, `Auto-refresh: ${device.source} in ${device.ms}ms`);
