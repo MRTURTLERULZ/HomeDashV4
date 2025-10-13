@@ -3,11 +3,11 @@
 # Format: DeviceName:MAC_ADDRESS
 
 # Example entries (replace with your actual devices):
-# Mahdi:80:96:98:40:3c:86
-# Maa:B4:FA:48:5F:E3:40
-# Baba:90:B7:90:7C:66:91
-# Api:EC:0D:51:D4:F1:A1
-# Bobo:90:5F:71:8A:26:BE
+# JohnPhone:aa:bb:cc:dd:ee:01
+# JaneLaptop:aa:bb:cc:dd:ee:02
+# LivingRoomTV:aa:bb:cc:dd:ee:03
+# KitchenTablet:aa:bb:cc:dd:ee:04
+# BedroomSpeaker:aa:bb:cc:dd:ee:05
 
 # Instructions:
 # 1. Copy this file: cp devices.txt.example devices.txt
