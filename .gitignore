@@ -66,3 +66,6 @@ Thumbs.db
 # Local development
 temp/
 tmp/
+
+# Device configuration (contains sensitive MAC addresses)
+devices.txt

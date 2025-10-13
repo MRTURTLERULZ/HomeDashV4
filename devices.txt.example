@@ -1,0 +1,17 @@
+# Device MAC Address Configuration Template
+# Copy this file to devices.txt and replace with your actual device MAC addresses
+# Format: DeviceName:MAC_ADDRESS
+
+# Example entries (replace with your actual devices):
+# Mahdi:80:96:98:40:3c:86
+# Maa:B4:FA:48:5F:E3:40
+# Baba:90:B7:90:7C:66:91
+# Api:EC:0D:51:D4:F1:A1
+# Bobo:90:5F:71:8A:26:BE
+
+# Instructions:
+# 1. Copy this file: cp devices.txt.example devices.txt
+# 2. Edit devices.txt with your actual device names and MAC addresses
+# 3. One device per line in format: Name:MAC_ADDRESS
+# 4. MAC addresses can use colons (:) or dashes (-)
+# 5. Case insensitive (will be normalized automatically)
