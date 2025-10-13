@@ -8,9 +8,12 @@ const helmet = require('helmet');
 const path = require('path');
 const logger = require('./lib/logger');
 const deviceManager = require('./lib/deviceManager');
+const MACPresenceChecker = require('./lib/macScanner');
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const HOST = process.env.HOST || '0.0.0.0';
+
+const macChecker = new MACPresenceChecker();
 
 const app = express();
 
@@ -158,6 +161,14 @@ app.post('/api/devices/:id/command', async (req, res, next) => {
 		const id = req.params.id; const { commands } = req.body;
 		const result = await deviceManager.sendDeviceCommand(id, 'commands', commands);
 		res.json({ id, ...result });
+	} catch (e) { next(e); }
+});
+
+// MAC presence checking endpoint
+app.get('/api/presence/check', async (req, res, next) => {
+	try {
+		const result = await macChecker.checkPresence();
+		res.json(result);
 	} catch (e) { next(e); }
 });
 

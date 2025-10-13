@@ -383,3 +383,48 @@ main {
   text-align: center;
   line-height: 1.2;
 }
+
+.presence-card {
+  grid-column: 1 / -1;
+}
+
+.check-btn {
+  width: 100%;
+  padding: 10px;
+  background: var(--accent);
+  color: var(--text-primary);
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.check-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.presence-list {
+  margin-top: 10px;
+}
+
+.presence-list h4 {
+  font-size: 0.85rem;
+  margin: 8px 0 4px 0;
+  color: var(--text-secondary);
+}
+
+.presence-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.presence-list li {
+  padding: 4px 8px;
+  background: var(--bg-secondary);
+  border-radius: 4px;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+}

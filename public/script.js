@@ -490,3 +490,38 @@ setInterval(async () => {
     console.log('Auto-refresh failed:', e.message);
   }
 }, 10000); // Check every 10 seconds
+
+// MAC presence checking functionality
+async function checkPresence() {
+  const btn = document.getElementById('check-presence-btn');
+  const status = document.getElementById('presence-status');
+  const lists = document.getElementById('presence-lists');
+  
+  btn.disabled = true;
+  status.textContent = 'Scanning network...';
+  
+  try {
+    const data = await fetchJSON('/api/presence/check');
+    status.textContent = `${data.present.length}/${data.total} devices home`;
+    
+    lists.innerHTML = `
+      <div class="presence-list">
+        <h4>🏠 Home (${data.present.length})</h4>
+        <ul>${data.present.map(d => `<li>${d.name}</li>`).join('')}</ul>
+      </div>
+      <div class="presence-list">
+        <h4>🚪 Away (${data.absent.length})</h4>
+        <ul>${data.absent.map(d => `<li>${d.name}</li>`).join('')}</ul>
+      </div>
+    `;
+  } catch (e) {
+    status.textContent = `Error: ${e.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('check-presence-btn');
+  if (btn) btn.addEventListener('click', checkPresence);
+});
