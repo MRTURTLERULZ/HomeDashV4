@@ -498,11 +498,12 @@ async function checkPresence() {
   const lists = document.getElementById('presence-lists');
   
   btn.disabled = true;
-  status.textContent = 'Scanning network...';
+  status.textContent = 'Scanning network (this may take 10 seconds)...';
+  lists.innerHTML = '<div class="scanning-indicator">🔄 Running multiple scans for better accuracy...</div>';
   
   try {
     const data = await fetchJSON('/api/presence/check');
-    status.textContent = `${data.present.length}/${data.total} devices home`;
+    status.textContent = `${data.found}/${data.total} devices home (${data.scansPerformed} scans completed)`;
     
     lists.innerHTML = `
       <div class="presence-list">
@@ -513,9 +514,13 @@ async function checkPresence() {
         <h4>🚪 Away (${data.absent.length})</h4>
         <ul>${data.absent.map(d => `<li>${d.name}</li>`).join('')}</ul>
       </div>
+      <div class="scan-info">
+        <small>Scanned ${data.scansPerformed} times over 10 seconds using ${data.interface}</small>
+      </div>
     `;
   } catch (e) {
     status.textContent = `Error: ${e.message}`;
+    lists.innerHTML = '<div class="error-message">❌ Scan failed. Please try again.</div>';
   } finally {
     btn.disabled = false;
   }
