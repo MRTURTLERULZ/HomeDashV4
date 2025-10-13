@@ -172,6 +172,36 @@ app.get('/api/presence/check', async (req, res, next) => {
 	} catch (e) { next(e); }
 });
 
+// Real-time MAC presence checking with live updates
+app.get('/api/presence/scan-live', async (req, res, next) => {
+	try {
+		// Set up Server-Sent Events
+		res.writeHead(200, {
+			'Content-Type': 'text/event-stream',
+			'Cache-Control': 'no-cache',
+			'Connection': 'keep-alive',
+			'Access-Control-Allow-Origin': '*',
+			'Access-Control-Allow-Headers': 'Cache-Control'
+		});
+
+		// Send initial status
+		res.write(`data: ${JSON.stringify({ type: 'start', message: 'Starting live scan...' })}\n\n`);
+
+		// Run live scanning
+		const result = await macChecker.checkPresenceLive((update) => {
+			res.write(`data: ${JSON.stringify(update)}\n\n`);
+		});
+
+		// Send final result
+		res.write(`data: ${JSON.stringify({ type: 'complete', result })}\n\n`);
+		res.end();
+
+	} catch (e) { 
+		res.write(`data: ${JSON.stringify({ type: 'error', error: e.message })}\n\n`);
+		res.end();
+	}
+});
+
 // Error handler
 app.use((err, req, res, next) => {
 	logger.error('Request error', { error: err.message, stack: err.stack });

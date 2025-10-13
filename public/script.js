@@ -503,30 +503,118 @@ async function checkPresence() {
   const lists = document.getElementById('presence-lists');
   
   btn.disabled = true;
-  status.textContent = 'Scanning network (this may take 10 seconds)...';
-  lists.innerHTML = '<div class="scanning-indicator">🔄 Running multiple scans for better accuracy...</div>';
+  status.textContent = 'Starting live scan...';
+  lists.innerHTML = '<div class="scanning-indicator">🔄 Live scanning - results will appear as devices are found...</div>';
   
   try {
-    const data = await fetchJSON('/api/presence/check');
-    status.textContent = `${data.found}/${data.total} devices home (${data.scansPerformed} scans completed)`;
+    // Use Server-Sent Events for live updates
+    const eventSource = new EventSource('/api/presence/scan-live');
     
-    lists.innerHTML = `
-      <div class="presence-list">
-        <h4>🏠 Home (${data.present.length})</h4>
-        <ul>${data.present.map(d => `<li>${d.name}</li>`).join('')}</ul>
-      </div>
-      <div class="presence-list">
-        <h4>🚪 Away (${data.absent.length})</h4>
-        <ul>${data.absent.map(d => `<li>${d.name}</li>`).join('')}</ul>
-      </div>
-      <div class="scan-info">
-        <small>Scanned ${data.scansPerformed} times over 10 seconds using ${data.interface}</small>
-      </div>
-    `;
+    eventSource.onmessage = function(event) {
+      const data = JSON.parse(event.data);
+      
+      switch (data.type) {
+        case 'start':
+          status.textContent = data.message;
+          lists.innerHTML = `
+            <div class="scanning-indicator">🔄 ${data.message}</div>
+            <div class="scan-progress">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="progress-text">Scan 0/${data.scanCount}</div>
+            </div>
+            <div class="live-results">
+              <div class="presence-list">
+                <h4>🏠 Home (0)</h4>
+                <ul id="live-home-list"></ul>
+              </div>
+              <div class="presence-list">
+                <h4>🚪 Away (${data.devices.length})</h4>
+                <ul id="live-away-list">${data.devices.map(d => `<li>${d}</li>`).join('')}</ul>
+              </div>
+            </div>
+          `;
+          break;
+          
+        case 'interface':
+          status.textContent = `Using interface: ${data.interface}`;
+          break;
+          
+        case 'scan':
+          const progressPercent = (data.scanNumber / data.totalScans) * 100;
+          const progressFill = document.querySelector('.progress-fill');
+          const progressText = document.querySelector('.progress-text');
+          const homeCount = document.querySelector('.presence-list h4');
+          const awayCount = document.querySelectorAll('.presence-list h4')[1];
+          
+          if (progressFill) progressFill.style.width = `${progressPercent}%`;
+          if (progressText) progressText.textContent = `Scan ${data.scanNumber}/${data.totalScans}`;
+          
+          if (data.newlyFound && data.newlyFound.length > 0) {
+            // Add newly found devices with animation
+            data.newlyFound.forEach(deviceName => {
+              const homeList = document.getElementById('live-home-list');
+              const awayList = document.getElementById('live-away-list');
+              const awayItem = awayList.querySelector(`li:contains("${deviceName}")`);
+              
+              if (awayItem) {
+                awayItem.remove();
+                const newItem = document.createElement('li');
+                newItem.textContent = deviceName;
+                newItem.className = 'newly-found';
+                homeList.appendChild(newItem);
+                
+                // Remove animation class after a moment
+                setTimeout(() => newItem.classList.remove('newly-found'), 2000);
+              }
+            });
+          }
+          
+          // Update counts
+          if (homeCount) homeCount.textContent = `🏠 Home (${data.presentDevices.length})`;
+          if (awayCount) awayCount.textContent = `🚪 Away (${data.absentDevices.length})`;
+          
+          break;
+          
+        case 'complete':
+          status.textContent = `Scan complete: ${data.result.found}/${data.result.total} devices home`;
+          lists.innerHTML = `
+            <div class="presence-list">
+              <h4>🏠 Home (${data.result.present.length})</h4>
+              <ul>${data.result.present.map(d => `<li>${d.name}</li>`).join('')}</ul>
+            </div>
+            <div class="presence-list">
+              <h4>🚪 Away (${data.result.absent.length})</h4>
+              <ul>${data.result.absent.map(d => `<li>${d.name}</li>`).join('')}</ul>
+            </div>
+            <div class="scan-info">
+              <small>Completed ${data.result.scansPerformed} scans over 10 seconds using ${data.result.interface}</small>
+            </div>
+          `;
+          eventSource.close();
+          btn.disabled = false;
+          break;
+          
+        case 'error':
+          status.textContent = `Error: ${data.error}`;
+          lists.innerHTML = '<div class="error-message">❌ Scan failed. Please try again.</div>';
+          eventSource.close();
+          btn.disabled = false;
+          break;
+      }
+    };
+    
+    eventSource.onerror = function(event) {
+      status.textContent = 'Connection error';
+      lists.innerHTML = '<div class="error-message">❌ Connection lost. Please try again.</div>';
+      eventSource.close();
+      btn.disabled = false;
+    };
+    
   } catch (e) {
     status.textContent = `Error: ${e.message}`;
     lists.innerHTML = '<div class="error-message">❌ Scan failed. Please try again.</div>';
-  } finally {
     btn.disabled = false;
   }
 }
