@@ -556,7 +556,16 @@ async function checkPresence() {
             data.newlyFound.forEach(deviceName => {
               const homeList = document.getElementById('live-home-list');
               const awayList = document.getElementById('live-away-list');
-              const awayItem = awayList.querySelector(`li:contains("${deviceName}")`);
+              
+              // Find the away item by text content
+              const awayItems = awayList.querySelectorAll('li');
+              let awayItem = null;
+              for (let item of awayItems) {
+                if (item.textContent.trim() === deviceName) {
+                  awayItem = item;
+                  break;
+                }
+              }
               
               if (awayItem) {
                 awayItem.remove();
@@ -568,6 +577,30 @@ async function checkPresence() {
                 // Remove animation class after a moment
                 setTimeout(() => newItem.classList.remove('newly-found'), 2000);
               }
+            });
+          }
+          
+          // Update the lists to match current state
+          const homeList = document.getElementById('live-home-list');
+          const awayList = document.getElementById('live-away-list');
+          
+          if (homeList && awayList) {
+            // Clear existing lists
+            homeList.innerHTML = '';
+            awayList.innerHTML = '';
+            
+            // Add present devices to home list
+            data.presentDevices.forEach(deviceName => {
+              const item = document.createElement('li');
+              item.textContent = deviceName;
+              homeList.appendChild(item);
+            });
+            
+            // Add absent devices to away list
+            data.absentDevices.forEach(deviceName => {
+              const item = document.createElement('li');
+              item.textContent = deviceName;
+              awayList.appendChild(item);
             });
           }
           
